@@ -1,312 +1,192 @@
-[Avvo Scraper](https://apify.com/shahidirfan/Avvo-Scraper?fpr=data)
+[Avvo Scraper](https://apify.com/jungle_synthesizer/avvo-scraper?fpr=data)
 
-# Avvo Lawyers Scraper
+# Avvo Attorney Directory Scraper
 
-Extract comprehensive attorney profiles from Avvo with ratings, reviews, practice areas, contact information, and professional credentials at scale.
-
----
-
-## Overview
-
-The **Avvo Lawyers Scraper** extracts detailed information from Avvo.com, the leading online legal directory. Collect attorney profiles including practice areas, client ratings, phone numbers, email addresses, bar admissions, education, and professional experience to build comprehensive legal databases.
-
-### Key Benefits
-
-- **Legal Research** — Build attorney databases for market analysis and competitive intelligence
-- **Lead Generation** — Find qualified attorneys by practice area and location
-- **Directory Services** — Power legal directory platforms with fresh, real-time attorney data
-- **Credential Verification** — Verify bar admissions, licenses, and professional standing
-- **Market Intelligence** — Track attorney ratings, review trends, and service offerings
+Scrape attorney profiles from [Avvo.com](https://www.avvo.com), the largest US lawyer directory. Returns 30+ fields per profile — Avvo ratings, client reviews, peer endorsements, practice areas, bar admissions, education, fees, and contact information across all 50 states and 30 practice areas.
 
 ---
 
-## Features
+## Avvo Scraper Features
 
-- **Complete Attorney Profiles** — Name, ratings, contact info, practice areas, education, and credentials
-- **Multiple Extraction Methods** — Reliable data extraction with automatic fallbacks
-- **Pagination Handling** — Automatically collects results across multiple pages
-- **Profile Enrichment** — Detailed enrichment from attorney profile pages
-- **Contact Information** — Phone numbers, emails, and office addresses
-- **Bar & License Data** — Years licensed, state bar admissions, certifications
-- **Language Support** — Languages spoken by each attorney
-- **Duplicate Removal** — Smart deduplication across pagination
-
----
-
-## Use Cases
-
-### Legal Research & Market Analysis
-
-Analyze attorney demographics, practice area distribution, ratings, and geographic coverage for understanding the legal services market and competitive landscape.
-
-### Lead Generation for Legal Services
-
-Build targeted lists of attorneys by practice area and location for business development, partnerships, and referral networks.
-
-### Attorney Directory Development
-
-Power legal directory websites, attorney matching platforms, and client referral services with up-to-date data and profiles.
-
-### Compliance & Background Checks
-
-Verify attorney credentials, bar admissions, and professional qualifications for client vetting and compliance verification.
+- Extracts 30+ fields per attorney profile including Avvo's proprietary 1-10 rating
+- Filter by any combination of US states and legal practice areas
+- Scrape specific attorney profile URLs directly, bypassing the listing crawl entirely
+- Collects fee transparency data: free consultations, contingency arrangements, hourly rates
+- Optional client review extraction with configurable depth per attorney
+- Returns bar admissions, education history, peer endorsements, and disciplinary records — the details most directories leave out
+- Handles pagination, deduplication, and rate limiting automatically
 
 ---
 
-## Input Parameters
+## Who Uses Avvo Attorney Data?
 
-| Parameter | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `startUrl` | String | Yes | `https://www.avvo.com/bankruptcy-debt-lawyer/al.html` | Direct Avvo directory URL to scrape from |
-| `maxLawyers` | Integer | No | `20` | Maximum lawyer profiles to extract (1-10000) |
-| `maxListingPages` | Integer | No | `10` | Maximum pages to crawl (each page ~5 lawyers) |
-| `includeReviews` | Boolean | No | `false` | Fetch additional review-related details from profile pages (slower) |
-| `includeContactInfo` | Boolean | No | `false` | Fetch additional contact details from profile pages (email, phone, office address) (slower) |
-| `proxyConfiguration` | Object | No | `{useApifyProxy: true}` | Proxy settings for reliable scraping |
+- **Legal marketing agencies** — Build targeted outreach lists filtered by state, practice area, and rating
+- **Legal tech platforms** — Feed attorney profiles into directories, comparison tools, or matching services
+- **Compliance teams** — Screen attorneys for disciplinary actions and verify bar admissions
+- **Market researchers** — Analyze attorney density, pricing patterns, and review sentiment across jurisdictions
+- **Recruiting firms** — Identify experienced attorneys by years of practice, specialization, and peer endorsements
 
 ---
 
-## Output Data
+## How the Avvo Scraper Works
 
-Each lawyer profile contains:
+1. **Configure filters** — Pick states, practice areas, or paste specific attorney URLs. Leave filters empty to scrape everything, which is ambitious but supported.
+2. **Listing crawl** — The scraper paginates through Avvo's directory pages, collecting profile links and deduplicating as it goes.
+3. **Profile extraction** — Each attorney page is parsed for structured data (JSON-LD) and HTML fields. Reviews are collected separately if enabled.
+4. **Export** — Results land in your Apify dataset as clean JSON. Set `maxItems` to control how many profiles you need.
+
+---
+
+## Input
+
+### Scrape by state and practice area
+
+```
+{
+  "states": ["CA", "NY"],
+  "practiceAreas": ["personal-injury", "criminal-defense"],
+  "maxItems": 200
+}
+```
+
+### Scrape specific attorney profiles
+
+```
+{
+  "attorneyUrls": [
+    "https://www.avvo.com/attorneys/15228-pa-heather-schmidtbresnahan-557591.html",
+    "https://www.avvo.com/attorneys/92501-ca-william-bratton-296722.html"
+  ],
+  "maxItems": 2
+}
+```
+
+### Scrape with reviews
+
+```
+{
+  "states": ["TX"],
+  "practiceAreas": ["divorce-and-separation"],
+  "maxItems": 50,
+  "includeReviews": true,
+  "maxReviewsPerAttorney": 10
+}
+```
+
+| Field | Type | Default | Description |
+| --- | --- | --- | --- |
+| states | array | all states | One or more US state codes (e.g., `CA`, `NY`, `TX`). Leave empty to scrape all 50 states + DC. |
+| practiceAreas | array | 16 common areas | Filter by practice area slug (e.g., `personal-injury`, `bankruptcy`). Leave empty for all 30 areas. |
+| attorneyUrls | array | — | Specific Avvo profile URLs to scrape directly. Bypasses the listing crawl when provided. |
+| maxItems | integer | 100 | Maximum attorney profiles to return. Set to 0 for unlimited. |
+| includeReviews | boolean | false | Scrape client reviews for each attorney. Adds run time. |
+| maxReviewsPerAttorney | integer | 10 | Cap on reviews per profile. Only applies when `includeReviews` is enabled. Range: 1-100. |
+| proxyConfiguration | object | US Residential | Proxy settings. US residential proxies are preconfigured and recommended. |
+
+---
+
+## Avvo Scraper Output Fields
+
+```
+{
+  "attorney_name": "William Paul Bratton",
+  "first_name": "William",
+  "last_name": "Bratton",
+  "avvo_rating": 10,
+  "avvo_rating_label": "Superb",
+  "review_count": 87,
+  "average_review_rating": 5,
+  "endorsement_count": 42,
+  "practice_areas": ["Divorce & Separation", "Family Law", "Child Custody"],
+  "primary_practice_area": "Divorce & Separation",
+  "years_of_experience": 28,
+  "bar_admissions": ["California (1997)"],
+  "education": ["Western State University College of Law"],
+  "firm_name": "Bratton Law Group",
+  "address": "3801 University Ave Suite 560",
+  "city": "Riverside",
+  "state": "CA",
+  "zip": "92501",
+  "phone": "(951) 555-0142",
+  "website": "https://brattonlawgroup.com",
+  "email": null,
+  "fee_free_consultation": true,
+  "fee_contingency": false,
+  "fee_hourly_rate": "$300 - $400 per hour",
+  "languages": ["English", "Spanish"],
+  "awards": ["Super Lawyers Rising Star", "Top 40 Under 40"],
+  "disciplinary_action": false,
+  "claimed_profile": true,
+  "reviews": null,
+  "profile_url": "https://www.avvo.com/attorneys/92501-ca-william-bratton-296722.html"
+}
+```
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `name` | String | Attorney full name |
-| `avvoRating` | Number | Avvo rating (1-10 scale) |
-| `clientRating` | Number | Client/user rating from reviews |
-| `reviewCount` | Integer | Number of client reviews |
-| `practiceAreas` | Array | Legal specializations and areas |
-| `location` | String | Office address (city, state, ZIP) |
-| `phone` | String | Contact phone number |
-| `email` | String | Contact email address |
-| `website` | String | Website URL |
-| `licenseYear` | Integer | Year licensed to practice |
-| `barAdmissions` | Array | State bars and court admissions |
-| `languages` | Array | Languages spoken |
-| `profileUrl` | String | Avvo profile URL |
-| `bio` | String | Professional biography |
-| `education` | Array | Law school and university education |
-| `awards` | Array | Professional recognition and honors |
-| `coordinates` | Object | Geographic coordinates (lat/lon) |
-| `scrapedAt` | String | ISO timestamp of extraction |
+| attorney_name | string | Full attorney name |
+| first_name | string | Attorney first name |
+| last_name | string | Attorney last name |
+| avvo_rating | number | Avvo proprietary rating on a 1-10 scale |
+| avvo_rating_label | string | Rating label: Superb, Excellent, Very Good, Good, Average, or Concern |
+| review_count | number | Total number of client reviews |
+| average_review_rating | number | Average client review rating (1-5 stars) |
+| endorsement_count | number | Peer endorsements from other attorneys |
+| practice_areas | array | List of legal practice areas |
+| primary_practice_area | string | Primary or featured practice area |
+| years_of_experience | number | Total years of legal practice |
+| bar_admissions | array | Bar admissions with state and year |
+| education | array | Law school and education history |
+| firm_name | string | Law firm or practice name |
+| address | string | Office street address |
+| city | string | Office city |
+| state | string | Office state (two-letter code) |
+| zip | string | Office ZIP code |
+| phone | string | Office phone number, formatted as (XXX) XXX-XXXX |
+| website | string | Attorney or firm website URL |
+| email | string | Contact email, when publicly listed |
+| fee_free_consultation | boolean | Whether the attorney offers a free initial consultation |
+| fee_contingency | boolean | Whether contingency fee arrangements are accepted |
+| fee_hourly_rate | string | Hourly rate or range, when disclosed |
+| languages | array | Languages spoken |
+| awards | array | Professional awards and recognitions |
+| disciplinary_action | boolean | Whether disciplinary actions are on record |
+| claimed_profile | boolean | Whether the attorney has claimed their Avvo profile |
+| reviews | array | Client reviews when `includeReviews` is enabled. Each formatted as: `rating stars | title | date` |
+| profile_url | string | Full Avvo profile URL |
 
 ---
 
-## Sample Output
+## FAQ
 
-```
-{
-  "name": "Ronald C. Sykstus",
-  "avvoRating": 10,
-  "clientRating": 5,
-  "reviewCount": 255,
-  "practiceAreas": ["Bankruptcy", "Debt Collection Defense", "Foreclosure Defense"],
-  "location": "Birmingham, AL 35203",
-  "phone": "(205) 555-0123",
-  "email": "contact@example.com",
-  "website": "https://www.example.com",
-  "licenseYear": 1988,
-  "barAdmissions": ["Alabama State Bar", "U.S. District Court"],
-  "languages": ["English", "Spanish"],
-  "profileUrl": "https://www.avvo.com/attorneys/12345-john-smith.html",
-  "bio": "Experienced bankruptcy attorney serving Birmingham and surrounding areas.",
-  "education": ["Harvard Law School, J.D., 2008"],
-  "awards": ["Super Lawyers Rising Star 2022", "Avvo Client's Choice 2023"],
-  "coordinates": {"lat": 33.5186, "lon": -86.8104},
-  "scrapedAt": "2026-02-20T10:30:00.000Z"
-}
-```
+### How do I scrape attorney profiles from Avvo?
+
+Avvo Scraper handles it. Set your state and practice area filters, configure `maxItems`, and run. The scraper paginates through listing pages, follows profile links, and returns structured data. You can also paste specific Avvo profile URLs if you already know which attorneys you need.
+
+### How much does Avvo Scraper cost to run?
+
+Avvo Scraper uses pay-per-event pricing. A typical run scraping 200 profiles from a single state costs a few cents in platform fees. The default configuration uses US residential proxies, which are included in the proxy cost tier.
+
+### What data can I get from Avvo?
+
+Avvo Scraper returns 30+ fields per attorney profile. That covers the obvious ones — name, phone, email, address — and the ones that make Avvo worth scraping: the proprietary Avvo rating, peer endorsement counts, bar admission details, disciplinary records, fee structures, and client reviews. Most of this data isn't available from other legal directories.
+
+### Can I filter attorneys by state or practice area?
+
+Avvo Scraper supports all 50 US states plus DC, and 30 practice areas from Divorce & Separation to Intellectual Property. You can combine multiple states and practice areas in a single run, or leave the filters empty to scrape across the entire directory.
+
+### Does Avvo Scraper need proxies?
+
+Avvo Scraper comes preconfigured with US residential proxies. Avvo sits behind Cloudflare, and residential proxies are what keep the scraper running smoothly. The proxy configuration is set by default — you don't need to change it unless you have a reason to.
 
 ---
 
-## Usage Examples
+## Need More Features?
 
-### Basic Search (Bankruptcy Lawyers in Alabama)
+Need custom fields, different filters, or bulk export formats? [Open an issue](https://console.apify.com/actors/CdHk7IO8xrYvoKz34/issues) or get in touch.
 
-Extract 20 bankruptcy lawyers from Alabama:
+## Why Use Avvo Scraper?
 
-```
-{
-  "startUrl": "https://www.avvo.com/bankruptcy-debt-lawyer/al.html",
-  "maxLawyers": 20,
-  "includeReviews": false,
-  "includeContactInfo": false,
-  "proxyConfiguration": {
-    "useApifyProxy": true
-  }
-}
-```
-
-### Large Scale Collection
-
-Collect 100+ lawyers across multiple pages:
-
-```
-{
-  "startUrl": "https://www.avvo.com/personal-injury-lawyer/ca.html",
-  "maxLawyers": 100,
-  "maxListingPages": 20,
-  "includeReviews": true,
-  "includeContactInfo": true,
-  "proxyConfiguration": {
-    "useApifyProxy": true,
-    "apifyProxyGroups": ["RESIDENTIAL"]
-  }
-}
-```
-
-### Fast Testing (Minimal Data)
-
-Quick run with minimal result count:
-
-```
-{
-  "startUrl": "https://www.avvo.com/family-lawyer/ny.html",
-  "maxLawyers": 10,
-  "maxListingPages": 2,
-  "includeContactInfo": false
-}
-```
-
----
-
-## Tips for Best Results
-
-### Choose Working URLs
-
-- Use Avvo directory URLs in the format: `https://www.avvo.com/[practice-area]/[state-code].html`
-- Practice areas: `bankruptcy-debt`, `family`, `criminal-defense`, `personal-injury`, `real-estate`, `business`, etc.
-- US state codes: `al`, `ca`, `ny`, `tx`, `fl`, etc.
-
-### Optimize Collection Size
-
-- Start with `maxLawyers: 20-50` to test quickly
-- Increase for production runs to `100+`
-- Typical page contains ~5 lawyers per page
-
-### Enable Proxies for Reliability
-
-- Always enable Apify Proxy for best results
-- Residential proxies recommended for large-scale scraping
-- Helps bypass rate limiting and access restrictions
-
-### Performance Expectations
-
-- **Small runs** (10-20 lawyers): ~1-2 minutes
-- **Medium runs** (50-100 lawyers): ~3-5 minutes
-- **Large runs** (200+ lawyers): ~10-20 minutes
-
----
-
-## Scheduling & Automation
-
-### Automated Updates
-
-Set up recurring scrapes to maintain fresh attorney data:
-
-1. Open the Actor in Apify Console
-2. Navigate to **Schedules**
-3. Create daily or weekly schedule
-4. Configure your search parameters
-5. Enable email or Slack notifications
-
-### Integration Options
-
-- **Webhooks** — Trigger actions when run completes
-- **Zapier/Make** — Automate workflows without coding
-- **Google Sheets** — Auto-export results to spreadsheets
-- **Slack/Discord** — Receive notifications with summaries
-- **Custom API** — Integrate via HTTP requests
-
----
-
-## Export Formats
-
-Download your data in multiple formats:
-
-- **JSON** — Structured format for applications and APIs
-- **CSV** — Spreadsheet format for Excel/Google Sheets
-- **Excel** — Native .xlsx with formatting
-- **XML** — Enterprise system integration
-- **HTML** — Ready-to-publish web format
-
----
-
-## Frequently Asked Questions
-
-### How many lawyers can I scrape?
-
-You can collect all available lawyers by increasing `maxLawyers` (0 = unlimited). However, very large runs may take considerable time. Start with reasonable limits like 50-100 for testing.
-
-### Do I need to use proxies?
-
-Proxies are highly recommended for reliability. Avvo has anti-bot protection, and residential proxies provide the best success rate. Apify Proxy is included with your account.
-
-### What practice areas are supported?
-
-All practice areas available on Avvo are supported. Use the practice area slug from Avvo's URL structure (e.g., `bankruptcy-debt`, `personal-injury`, `criminal-defense`).
-
-### How often is the data updated?
-
-Data is extracted in real-time during each run, ensuring you always get the most current attorney information available.
-
-### What if some fields are missing?
-
-Not all attorneys provide complete information on Avvo. Missing fields will be returned as null or empty values. This is normal.
-
-### Can I export to Google Sheets?
-
-Yes, use Apify's native Google Sheets integration or download CSV and import manually into your spreadsheet.
-
-### How long do runs typically take?
-
-- 20 lawyers: ~1 minute
-- 50 lawyers: ~2-3 minutes
-- 100 lawyers: ~5-10 minutes
-
----
-
-## Compliance & Ethics
-
-### Responsible Use
-
-This scraper extracts publicly available attorney information from Avvo's directory for legitimate business purposes including research, analysis, and directory development.
-
-### Best Practices
-
-- Use data in accordance with applicable laws and regulations
-- Respect attorney privacy and professional information
-- Implement reasonable rate limiting
-- Use proxies responsibly
-- Do not scrape for spamming, harassment, or illegal purposes
-- Comply with data protection regulations (GDPR, CCPA, etc.)
-
----
-
-## Support & Resources
-
-### Need Help?
-
-- **Documentation**: [Apify Docs](https://docs.apify.com)
-- **Community**: [Discord Server](https://discord.com/invite/jyEM2PRvMU)
-- **Issues**: Report problems via Actor feedback form
-- **Contact**: Message through Apify Console
-
-### Additional Resources
-
-- [API Reference](https://docs.apify.com/api/v2)
-- [Scheduling Runs](https://docs.apify.com/schedules)
-- [Data Export Guide](https://docs.apify.com/storage/dataset)
-
----
-
-## Legal Notice
-
-This actor extracts publicly available information from Avvo.com for legitimate data collection purposes. Users are responsible for ensuring compliance with website terms of service, applicable laws, and data protection regulations. Use extracted data responsibly and respect all legal requirements.
-
----
-
-**Keywords** — avvo scraper, lawyer scraper, attorney directory, legal data, attorney leads, bar directory, practice areas, lawyer profiles, legal services
-
----
+- **30+ fields per profile** — Goes deeper than name and phone. Returns Avvo ratings, endorsements, bar admissions, disciplinary records, fee structures, and education history in one structured record.
+- **Clean output** — Every field has a consistent type and format. Phone numbers are formatted, arrays are arrays, booleans are booleans. No post-processing archaeology required.
+- **Filter or go wide** — Scrape a single practice area in one state, or leave the filters empty and pull from the entire US directory. The scraper handles the scope either way.
